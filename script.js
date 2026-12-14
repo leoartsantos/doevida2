@@ -2,14 +2,14 @@
     const blocoMapa = document.querySelector(".hemocentros-box");
     if (!blocoMapa) return;
 
-    const termoBusca = "unidade de coleta de sangue";
+    const termoColeta = "unidade de coleta de sangue";
     const botaoAtual = blocoMapa.querySelector(":scope > button");
     const campoLocal = blocoMapa.querySelector(".pesquisa-cidade input[type='text']");
-    const botaoRegiao = blocoMapa.querySelector(".pesquisa-cidade button");
+    const botaoPesquisa = blocoMapa.querySelector(".pesquisa-cidade button");
     const avisoStatus = blocoMapa.querySelector("#mensagem-localizacao");
 
-    function abrirMapa(consulta) {
-        const janela = window.open(`https://www.google.com/maps/search/${consulta}`, "_blank");
+    function abrirMapa(caminhoBusca) {
+        const janela = window.open(`https://www.google.com/maps/search/${caminhoBusca}`, "_blank");
         if (!janela && avisoStatus) {
             avisoStatus.textContent = "O navegador bloqueou a nova aba. Permita pop-ups para este site.";
         }
@@ -29,10 +29,10 @@
             (posicao) => {
                 const lat = posicao.coords.latitude;
                 const lng = posicao.coords.longitude;
-                const termoCodificado = encodeURIComponent(termoBusca);
+                const termoCodificado = encodeURIComponent(termoColeta);
 
-                avisoStatus.textContent = "Localização encontrada! Abrindo o mapa...";
-                abrirMapa(`${termoCodificado}/@${lat},${lng},13z`);
+                avisoStatus.textContent = "Localização encontrada! Abrindo opções próximas...";
+                abrirMapa(`${termoCodificado}/@${lat},${lng},14z`);
             },
             () => {
                 avisoStatus.textContent =
@@ -41,33 +41,35 @@
         );
     }
 
-    function pesquisarPorLocal() {
+    function buscarProximoPorRegiao() {
         if (!avisoStatus || !campoLocal) return;
 
-        const valorDigitado = campoLocal.value.trim();
+        const entradaUsuario = campoLocal.value.trim();
 
-        if (valorDigitado === "") {
-            avisoStatus.textContent = "Digite uma localidade ou CEP.";
+        if (entradaUsuario === "") {
+            avisoStatus.textContent = "Digite uma localidade ou CEP para buscar o ponto mais próximo.";
+            campoLocal.focus();
             return;
         }
 
-        const consultaCodificada = encodeURIComponent(`${termoBusca} em ${valorDigitado}`);
-        abrirMapa(consultaCodificada);
+        const consultaProxima = encodeURIComponent(`${termoColeta} mais proximo em ${entradaUsuario}`);
+        avisoStatus.textContent = `Buscando ponto mais próximo em "${entradaUsuario}"...`;
+        abrirMapa(consultaProxima);
     }
 
     if (botaoAtual) {
         botaoAtual.addEventListener("click", localizarPontoAtual);
     }
 
-    if (botaoRegiao) {
-        botaoRegiao.addEventListener("click", pesquisarPorLocal);
+    if (botaoPesquisa) {
+        botaoPesquisa.addEventListener("click", buscarProximoPorRegiao);
     }
 
     if (campoLocal) {
         campoLocal.addEventListener("keydown", (evento) => {
             if (evento.key === "Enter") {
                 evento.preventDefault();
-                pesquisarPorLocal();
+                buscarProximoPorRegiao();
             }
         });
     }
